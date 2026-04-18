@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Plan History — FitMantra AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="/" class="brand">
+      <span class="brand-icon">🏋️</span>
+      <span class="brand-text">FitMantra <em>AI</em></span>
+    </a>
+    <div class="nav-links">
+      <a href="/" class="nav-link">← Home</a>
+      <a href="/history" class="nav-link active">History</a>
+      <a href="/logout" class="nav-link">Logout</a>
+    </div>
+  </div>
+</nav>
+
+<div class="result-hero" style="min-height:180px;">
+  <div class="result-hero-content">
+    <h1>📜 Plan <span class="gradient-text">History</span></h1>
+    <p>Your last 20 generated plans are saved here.</p>
+  </div>
+</div>
+
+<main class="result-main">
+  {% if records %}
+  <div class="history-table-wrap glass">
+    <table class="history-table">
+      <thead>
+        <tr>
+          <th>Plan ID</th>
+          <th>Name</th>
+          <th>Goal</th>
+          <th>Fitness Level</th>
+          <th>BMI</th>
+          <th>Warnings</th>
+          <th>Generated At</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td><span class="plan-id-badge">#{{ r.plan_id }}</span></td>
+          <td>{{ r.name }}</td>
+          <td>{{ r.goal }}</td>
+          <td><span class="level-badge level-{{ r.fitness_level | lower }}">{{ r.fitness_level | capitalize }}</span></td>
+          <td>{{ r.bmi }}</td>
+          <td>
+            {% if r.warnings_count > 0 %}
+              <span class="warn-badge">{{ r.warnings_count }} ⚠️</span>
+            {% else %}
+              <span class="muted">—</span>
+            {% endif %}
+          </td>
+          <td class="muted">{{ r.generated_at }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <form action="/clear_history" method="POST" onsubmit="return confirm('Clear all saved history?')">
+    <button type="submit" class="btn-danger">🗑️ Clear History</button>
+  </form>
+
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-icon">📋</div>
+    <h2>No history yet</h2>
+    <p>Generate your first plan to see it here.</p>
+    <a href="/" class="btn-primary">Create a Plan</a>
+  </div>
+  {% endif %}
+</main>
+
+<footer class="footer">
+  <p>FitMantra AI &copy; 2024 — Built with Flask &amp; scikit-learn</p>
+</footer>
+</body>
+</html>

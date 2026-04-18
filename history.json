@@ -1,0 +1,29 @@
+[
+  {
+    "plan_id": "30E479D1",
+    "name": "sushma",
+    "goal": "Stamina / Endurance",
+    "fitness_level": "beginner",
+    "bmi": 29.4,
+    "generated_at": "18 Apr 2026, 10:36 AM",
+    "warnings_count": 1
+  },
+  {
+    "plan_id": "243A8FE8",
+    "name": "rohan",
+    "goal": "Muscle Gain",
+    "fitness_level": "intermediate",
+    "bmi": 24.8,
+    "generated_at": "17 Apr 2026, 07:29 PM",
+    "warnings_count": 0
+  },
+  {
+    "plan_id": "AC096F42",
+    "name": "ANi",
+    "goal": "Muscle Gain",
+    "fitness_level": "advanced",
+    "bmi": 24.9,
+    "generated_at": "16 Apr 2026, 06:28 PM",
+    "warnings_count": 1
+  }
+]
