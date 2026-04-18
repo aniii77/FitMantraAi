@@ -5,23 +5,28 @@ based on strict Antigravity logic.
 """
 
 from typing import Any
+import random
 
 # ──────────────────────────────────────────────
 # Toolkits
 # ──────────────────────────────────────────────
 
 HOME_WORKOUT_TOOLKIT = {
-    "upper_body": ["Push-ups (standard)", "Wide push-ups", "Diamond push-ups", "Incline push-ups", "Decline push-ups", "Pike push-ups", "Tricep dips (chair)", "Plank shoulder taps"],
-    "lower_body": ["Squats", "Sumo squats", "Reverse lunges", "Glute bridges", "Single-leg glute bridge", "Wall sit", "Step-ups (chair)"],
-    "core": ["Plank", "Side plank", "Dead bug", "Mountain climbers", "Hollow hold", "Leg raises", "Bicycle crunches"],
-    "cardio": ["Jumping jacks", "Burpees", "High knees", "Skipping rope", "Shadow boxing"],
+    "upper_body": ["Push-ups", "Wide push-ups", "Diamond push-ups", "Tricep dips", "Pull-ups", "Chin-ups", "Plank shoulder taps"],
+    "push": ["Push-ups", "Wide push-ups", "Diamond push-ups", "Incline push-ups", "Decline push-ups", "Tricep dips"],
+    "pull": ["Pull-ups", "Chin-ups", "Inverted rows", "Superman holds", "Back extensions"],
+    "lower_body": ["Squats", "Lunges", "Reverse lunges", "Glute bridges", "Calf raises", "Wall sit", "Jump squats"],
+    "core": ["Plank", "Side plank", "Crunches", "Mountain climbers", "Leg raises", "Bicycle crunches"],
+    "cardio": ["Jumping jacks", "Burpees", "High knees", "Skipping", "Jogging in place"],
 }
 
 GYM_WORKOUT_TOOLKIT = {
-    "upper_body": ["Bench press", "Incline dumbbell press", "Cable rows", "Lat pulldown", "Shoulder press", "Lateral raises", "Barbell curls", "Tricep pushdowns", "Face pulls"],
-    "lower_body": ["Barbell squat", "Romanian deadlift", "Leg press", "Leg curl", "Hip thrust", "Walking lunges", "Calf raises"],
-    "core": ["Cable crunches", "Hanging leg raises", "Ab wheel rollout", "Weighted plank", "Russian twist"],
-    "cardio": ["Treadmill", "Rowing machine", "Stationary bike", "Stair climber"],
+    "upper_body": ["Bench press", "Dumbbell press", "Lat pulldown", "Cable rows", "Shoulder press", "Lateral raises", "Bicep curls", "Tricep pushdowns"],
+    "push": ["Bench press", "Incline dumbbell press", "Overhead press", "Lateral raises", "Tricep pushdowns", "Dumbbell flyes"],
+    "pull": ["Lat pulldown", "Seated cable rows", "Pull-ups", "Barbell curls", "Face pulls", "Dumbbell rows"],
+    "lower_body": ["Barbell squats", "Leg press", "Romanian deadlifts", "Leg extensions", "Leg curls", "Walking lunges", "Calf raises"],
+    "core": ["Cable crunches", "Hanging leg raises", "Plank", "Russian twists", "Ab wheel rollouts"],
+    "cardio": ["Treadmill running", "Rowing machine", "Cycling", "Stair climber", "Elliptical"],
 }
 
 DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
@@ -32,7 +37,8 @@ DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sun
 
 def _get_exercises(location: str, category: str, count: int) -> list:
     toolkit = HOME_WORKOUT_TOOLKIT if location.lower() == "home" else GYM_WORKOUT_TOOLKIT
-    pool = toolkit.get(category, toolkit["cardio"])
+    pool = list(toolkit.get(category, toolkit["cardio"]))
+    random.shuffle(pool)
     # Return `count` items cycling through the pool
     return (pool * ((count // len(pool)) + 1))[:count]
 
@@ -56,15 +62,15 @@ def _weekly_template(goal: str, level: str, gender: str, location: str) -> list[
         elif goal == "muscle_gain":
             # Push / Pull / Legs split, 8-12 rep range
             split_logic = [
-                {"type": "Push (Chest/Shoulders/Triceps)", "upper":5, "lower":0, "cardio":0, "reps": "3 sets of 8-12 reps"},
-                {"type": "Pull (Back/Biceps)", "upper":5, "lower":0, "cardio":0, "reps": "3 sets of 8-12 reps"},
+                {"type": "Push (Chest/Shoulders/Triceps)", "push":5, "pull":0, "upper":0, "lower":0, "cardio":0, "reps": "3 sets of 8-12 reps"},
+                {"type": "Pull (Back/Biceps)", "push":0, "pull":5, "upper":0, "lower":0, "cardio":0, "reps": "3 sets of 8-12 reps"},
                 {"type": "Legs", "upper":0, "lower":5, "cardio":0, "reps": "3 sets of 8-12 reps"},
             ]
         elif goal == "strength":
             # Heavy compound lifts 5x5
             split_logic = [
-                {"type": "Heavy Push/Squat", "upper":3, "lower":2, "cardio":0, "reps": "5 sets of 5 reps"},
-                {"type": "Heavy Pull/Deadlift", "upper":3, "lower":2, "cardio":0, "reps": "5 sets of 5 reps"},
+                {"type": "Heavy Push/Squat", "push":3, "pull":0, "upper":0, "lower":2, "cardio":0, "reps": "5 sets of 5 reps"},
+                {"type": "Heavy Pull/Deadlift", "push":0, "pull":3, "upper":0, "lower":2, "cardio":0, "reps": "5 sets of 5 reps"},
             ]
         else: # endurance / general fitness
             # Supersets, short rest (30-45 sec), 15-20 reps
@@ -102,6 +108,10 @@ def _weekly_template(goal: str, level: str, gender: str, location: str) -> list[
             workout_idx += 1
             
             ex_list = []
+            if cfg.get("push", 0) > 0:
+                ex_list.extend(f"{e} - {cfg['reps']}" for e in _get_exercises(location, "push", cfg["push"]))
+            if cfg.get("pull", 0) > 0:
+                ex_list.extend(f"{e} - {cfg['reps']}" for e in _get_exercises(location, "pull", cfg["pull"]))
             if cfg.get("upper", 0) > 0:
                 ex_list.extend(f"{e} - {cfg['reps']}" for e in _get_exercises(location, "upper_body", cfg["upper"]))
             if cfg.get("lower", 0) > 0:
@@ -160,54 +170,54 @@ def generate_workout_plan(goal: str, level: str, risk_factors: dict, gender: str
 
 VEGETARIAN_PLAN = {
     "Breakfast (7-9 AM)": [
-        "Moong dal chilla + curd",
-        "Besan chilla + curd",
-        "Paneer bhurji + 1 roti",
-        "Oats with milk + banana"
+        "Moong dal chilla + curd [~15g P, ~30g C, ~8g F]",
+        "Besan chilla + curd [~12g P, ~35g C, ~10g F]",
+        "Paneer bhurji + 1 roti [~16g P, ~20g C, ~14g F]",
+        "Oats with milk + banana [~10g P, ~45g C, ~6g F]"
     ],
     "Lunch (1-2 PM)": [
-        "Dal + brown rice + palak sabzi",
-        "Paneer sabzi + 2 roti + onion-tomato salad",
-        "Rajma + rice + curd",
-        "Chana masala + 1 roti + salad"
+        "Dal + brown rice + palak sabzi [~18g P, ~60g C, ~10g F]",
+        "Paneer sabzi + 2 roti + onion-tomato salad [~20g P, ~45g C, ~15g F]",
+        "Rajma + rice + curd [~16g P, ~65g C, ~8g F]",
+        "Chana masala + 1 roti + salad [~14g P, ~40g C, ~12g F]"
     ],
     "Snack (4-5 PM)": [
-        "Peanuts + 1 fruit",
-        "Chaas + banana",
-        "Boiled chana with lemon and salt",
-        "Curd with a pinch of jeera"
+        "Peanuts + 1 fruit [~7g P, ~15g C, ~14g F]",
+        "Chaas + banana [~5g P, ~30g C, ~2g F]",
+        "Boiled chana with lemon and salt [~10g P, ~20g C, ~3g F]",
+        "Curd with a pinch of jeera [~6g P, ~8g C, ~4g F]"
     ],
     "Dinner (7-8 PM)": [
-        "Paneer + palak curry + 1 roti",
-        "Dal + 1 roti (no rice at night)",
-        "Curd rice (small portion) + sabzi",
-        "Moong dal soup + 1 roti"
+        "Paneer + palak curry + 1 roti [~18g P, ~20g C, ~14g F]",
+        "Dal + 1 roti (no rice at night) [~12g P, ~25g C, ~6g F]",
+        "Curd rice (small portion) + sabzi [~8g P, ~35g C, ~6g F]",
+        "Moong dal soup + 1 roti [~10g P, ~20g C, ~5g F]"
     ]
 }
 
 NON_VEGETARIAN_PLAN = {
     "Breakfast (7-9 AM)": [
-        "2-3 scrambled or boiled eggs + 1 roti",
-        "Egg bhurji + 1 roti",
-        "Poha + 2 boiled eggs",
-        "Oats with milk + 2 boiled eggs (side)"
+        "2-3 scrambled or boiled eggs + 1 roti [~18g P, ~20g C, ~15g F]",
+        "Egg bhurji + 1 roti [~14g P, ~20g C, ~12g F]",
+        "Poha + 2 boiled eggs [~15g P, ~40g C, ~12g F]",
+        "Oats with milk + 2 boiled eggs (side) [~20g P, ~35g C, ~14g F]"
     ],
     "Lunch (1-2 PM)": [
-        "Chicken curry (light) + rice + salad",
-        "Dal + rice + fish fry (rohu/catla)",
-        "Egg curry + 2 roti + sabzi",
-        "Chicken stir-fry + 1 roti + onion-tomato salad"
+        "Chicken curry (light) + rice + salad [~30g P, ~45g C, ~12g F]",
+        "Dal + rice + fish fry (rohu/catla) [~25g P, ~55g C, ~15g F]",
+        "Egg curry + 2 roti + sabzi [~20g P, ~40g C, ~16g F]",
+        "Chicken stir-fry + 1 roti + onion-tomato salad [~35g P, ~20g C, ~10g F]"
     ],
     "Snack (4-5 PM)": [
-        "2 boiled eggs + nimbu pani",
-        "Peanuts + chaas",
-        "Banana + glass of milk"
+        "2 boiled eggs + nimbu pani [~12g P, ~5g C, ~10g F]",
+        "Peanuts + chaas [~10g P, ~12g C, ~14g F]",
+        "Banana + glass of milk [~8g P, ~40g C, ~8g F]"
     ],
     "Dinner (7-8 PM)": [
-        "Grilled/tandoori chicken + 1 roti + sabzi",
-        "Fish curry + 1 roti (skip rice)",
-        "Egg bhurji + 1 roti + salad",
-        "Dal + palak + 1 roti"
+        "Grilled/tandoori chicken + 1 roti + sabzi [~35g P, ~20g C, ~12g F]",
+        "Fish curry + 1 roti (skip rice) [~25g P, ~20g C, ~10g F]",
+        "Egg bhurji + 1 roti + salad [~14g P, ~20g C, ~12g F]",
+        "Dal + palak + 1 roti [~12g P, ~25g C, ~6g F]"
     ]
 }
 
