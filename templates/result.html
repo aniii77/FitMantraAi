@@ -169,33 +169,12 @@
       </div>
     </div>
 
-    <!-- Meal accordion -->
-    <div class="meals-container">
-      {% for meal_time, options in diet.meals.items() %}
-      {% set mm = diet.meal_macros.get(meal_time, {}) %}
-      <div class="meal-card">
-        <button class="meal-toggle" onclick="toggleMeal(this)">
-          <span class="meal-time">{{ meal_time }}</span>
-          <span class="meal-macro-row">
-            {% if mm %}
-              <span class="mm-tag mm-protein">P {{ mm.protein }}</span>
-              <span class="mm-tag mm-carbs">C {{ mm.carbs }}</span>
-              <span class="mm-tag mm-fats">F {{ mm.fats }}</span>
-              <span class="mm-tag mm-kcal">{{ mm.kcal }} kcal</span>
-            {% endif %}
-          </span>
-          <span class="meal-chevron">▼</span>
-        </button>
-        <div class="meal-options">
-          <p class="meal-choose">Choose any one option:</p>
-          <ul>
-            {% for opt in options %}
-            <li>{{ opt }}</li>
-            {% endfor %}
-          </ul>
-        </div>
-      </div>
-      {% endfor %}
+    <!-- Meals -->
+    <div class="meals-container" style="padding: 1rem; background: rgba(255,255,255,0.05); border-radius: 12px; margin-top: 1rem;">
+      <p><strong>Breakfast:</strong> {{ diet.meals["Breakfast"] }}</p>
+      <p><strong>Lunch:</strong> {{ diet.meals["Lunch"] }}</p>
+      <p><strong>Snack:</strong> {{ diet.meals["Snack"] }}</p>
+      <p><strong>Dinner:</strong> {{ diet.meals["Dinner"] }}</p>
     </div>
 
     <!-- Diet adjustments for health conditions -->
